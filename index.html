@@ -3,12 +3,69 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>내 앱</title>
+  <title>내 러닝 기록장</title>
+  <style>
+    body { font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 20px; }
+    input, button { width: 100%; padding: 12px; margin: 6px 0 14px; font-size: 16px; box-sizing: border-box; }
+    #save { background: #2563eb; color: white; border: 0; border-radius: 8px; }
+    li { margin-bottom: 12px; }
+    li button { width: auto; padding: 4px 10px; margin: 0 0 0 8px; font-size: 14px; }
+  </style>
 </head>
 <body>
-  <h1>성공! 내 첫 앱입니다</h1>
+  <h1>🏃 내 러닝 기록장</h1>
+
+  <label>날짜 <input type="date" id="date"></label>
+  <label>거리(km) <input type="number" id="km" step="0.01" min="0" placeholder="예: 5"></label>
+  <label>시간(분) <input type="number" id="min" min="0" placeholder="예: 30"></label>
+  <label>시간(초) <input type="number" id="sec" min="0" max="59" placeholder="예: 0"></label>
+  <button id="save">저장</button>
+
+  <h2 id="total"></h2>
+  <ul id="list"></ul>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    let runs = JSON.parse(localStorage.getItem("runs") || "[]");
+    $("date").value = new Date().toLocaleDateString("sv-SE");
+
+    function pace(run) {
+      const s = Math.round(run.time / run.km);
+      return Math.floor(s / 60) + "'" + String(s % 60).padStart(2, "0") + '"/km';
+    }
+
+    function show() {
+      localStorage.setItem("runs", JSON.stringify(runs));
+      $("list").innerHTML = "";
+      let sum = 0;
+      runs.forEach((run, i) => {
+        sum += run.km;
+        const li = document.createElement("li");
+        li.textContent = run.date + " · " + run.km + "km · " + pace(run);
+        const del = document.createElement("button");
+        del.textContent = "삭제";
+        del.onclick = () => {
+          if (confirm("이 기록을 삭제할까요?")) { runs.splice(i, 1); show(); }
+        };
+        li.appendChild(del);
+        $("list").appendChild(li);
+      });
+      $("total").textContent = "누적 " + sum.toFixed(2) + "km";
+    }
+
+    $("save").onclick = () => {
+      const km = Number($("km").value);
+      const time = Number($("min").value) * 60 + Number($("sec").value);
+      if (!$("date").value || km <= 0 || time <= 0) {
+        alert("날짜, 거리, 시간을 확인해 주세요.");
+        return;
+      }
+      runs.unshift({ date: $("date").value, km: km, time: time });
+      $("km").value = $("min").value = $("sec").value = "";
+      show();
+    };
+
+    show();
+  </script>
 </body>
 </html>
-
-
-
